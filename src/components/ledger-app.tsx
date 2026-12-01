@@ -17,11 +17,13 @@ function Kpi({
   value,
   hint,
   tone,
+  className = "",
 }: {
   label: string;
   value: string;
   hint?: string;
   tone?: "good" | "bad" | "neutral";
+  className?: string;
 }) {
   const color =
     tone === "good"
@@ -30,9 +32,13 @@ function Kpi({
         ? "text-red-800"
         : "text-ink";
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
-      <p className="text-xs uppercase tracking-[0.14em] text-muted">{label}</p>
-      <p className={`display mt-1 text-2xl ${color}`}>{value}</p>
+    <div className={`min-w-0 rounded-2xl border border-line bg-white p-3.5 sm:p-4 ${className}`}>
+      <p className="text-[11px] sm:text-xs uppercase tracking-[0.12em] sm:tracking-[0.14em] text-muted truncate">
+        {label}
+      </p>
+      <p className={`display mt-1 text-lg sm:text-2xl tabular-nums break-words ${color}`}>
+        {value}
+      </p>
       {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
     </div>
   );
@@ -123,7 +129,7 @@ export function LedgerApp({ view }: { view: "overview" | "ledger" | "insights" }
     <div className="space-y-6">
       {view === "overview" && (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
             <Kpi label="Total cost" value={formatINR(totals.cost)} hint={`${totals.count} ledger days`} />
             <Kpi label="Spices sold" value={formatKg(totals.kg)} />
             <Kpi label="Earnings" value={formatINR(totals.earnings)} hint="Quantity × price" />
@@ -135,24 +141,24 @@ export function LedgerApp({ view }: { view: "overview" | "ledger" | "insights" }
             />
             <Kpi label="Labour days" value={formatNumber(totals.labourers)} hint="Sum of workers logged" />
           </div>
-          <div className="grid gap-4 lg:grid-cols-3">
-            <section className="rounded-2xl border border-line bg-white p-4">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <section className="min-w-0 rounded-2xl border border-line bg-white p-4">
               <h2 className="display text-xl">Cost mix</h2>
               <p className="text-sm text-muted mb-2">Where money is going across categories</p>
               <CostMixChart entries={entries} />
             </section>
-            <section className="rounded-2xl border border-line bg-white p-4">
+            <section className="min-w-0 rounded-2xl border border-line bg-white p-4">
               <h2 className="display text-xl">Spice earnings</h2>
               <p className="text-sm text-muted mb-2">Sales mix by spice type</p>
               <SpiceMixChart entries={entries} />
             </section>
-            <section className="rounded-2xl border border-line bg-white p-4">
+            <section className="min-w-0 rounded-2xl border border-line bg-white p-4 md:col-span-2 xl:col-span-1">
               <h2 className="display text-xl">Spend vs earnings</h2>
               <p className="text-sm text-muted mb-2">Whether spice sales cover operations</p>
               <SpendTrendChart entries={entries} />
             </section>
           </div>
-          <section>
+          <section className="min-w-0">
             <div className="mb-3 flex items-end justify-between">
               <div>
                 <h2 className="display text-xl">Latest entries</h2>
@@ -174,17 +180,17 @@ export function LedgerApp({ view }: { view: "overview" | "ledger" | "insights" }
 
       {view === "ledger" && (
         <>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="display text-3xl">Ledger</h2>
+              <h2 className="display text-2xl sm:text-3xl">Ledger</h2>
               <p className="text-sm text-muted">
                 {canDelete
                   ? "Create, update, and delete daily costs and spice sales"
                   : "Create and update daily costs and spice sales. Only admins can delete."}
               </p>
             </div>
-            <div className="flex w-full max-w-xl items-center gap-2">
-              <div className="relative flex-1">
+            <div className="flex flex-col sm:flex-row w-full lg:max-w-xl items-stretch sm:items-center gap-2">
+              <div className="relative flex-1 min-w-0">
                 <Search className="size-4 absolute left-3 top-3 text-muted" />
                 <input
                   value={query}
@@ -198,7 +204,7 @@ export function LedgerApp({ view }: { view: "overview" | "ledger" | "insights" }
                   setEditing(null);
                   setFormOpen(true);
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-olive px-4 py-2.5 text-sm font-medium text-white hover:bg-olive-deep"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-olive px-4 py-2.5 text-sm font-medium text-white hover:bg-olive-deep whitespace-nowrap"
               >
                 <Plus className="size-4" />
                 Add entry
@@ -224,10 +230,10 @@ export function LedgerApp({ view }: { view: "overview" | "ledger" | "insights" }
       {view === "insights" && (
         <>
           <div>
-            <h2 className="display text-3xl">Insights</h2>
+            <h2 className="display text-2xl sm:text-3xl">Insights</h2>
             <p className="text-sm text-muted">Spend, spice volume, and operating health</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Kpi label="Spices sold" value={formatKg(totals.kg)} />
             <Kpi label="Earnings" value={formatINR(totals.earnings)} hint="Quantity × price" />
             <Kpi label="Avg price / kg" value={formatINR(totals.kg ? totals.earnings / totals.kg : 0, 2)} />
@@ -237,25 +243,26 @@ export function LedgerApp({ view }: { view: "overview" | "ledger" | "insights" }
               tone={totals.profit >= 0 ? "good" : "bad"}
             />
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
             {COST_CATEGORIES.map((cat) => (
               <Kpi
                 key={cat.key}
                 label={cat.label}
                 value={formatINR(sumBy(entries, (e) => e[cat.key]))}
+                className="last:col-span-2 sm:last:col-span-1"
               />
             ))}
           </div>
-          <section className="rounded-2xl border border-line bg-white p-4">
+          <section className="min-w-0 rounded-2xl border border-line bg-white p-4">
             <h3 className="display text-xl">Category spend</h3>
             <CategoryBars entries={entries} />
           </section>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <section className="rounded-2xl border border-line bg-white p-4">
+          <div className="grid gap-4 md:grid-cols-2">
+            <section className="min-w-0 rounded-2xl border border-line bg-white p-4">
               <h3 className="display text-xl">Spice mix</h3>
               <SpiceMixChart entries={entries} />
             </section>
-            <section className="rounded-2xl border border-line bg-white p-4">
+            <section className="min-w-0 rounded-2xl border border-line bg-white p-4">
               <h3 className="display text-xl">Earnings coverage</h3>
               <SpendTrendChart entries={entries} />
             </section>

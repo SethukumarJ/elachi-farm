@@ -48,17 +48,26 @@ export function CostMixChart({ entries }: { entries: LedgerComputed[] }) {
   }
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <PieChart>
-        <Pie data={data} dataKey="value" nameKey="name" innerRadius={62} outerRadius={100} paddingAngle={3}>
-          {data.map((d) => (
-            <Cell key={d.name} fill={d.color} />
-          ))}
-        </Pie>
-        <Tooltip content={(props) => rupeeTooltip(props as Record<string, unknown>)} />
-        <Legend />
-      </PieChart>
-    </ResponsiveContainer>
+    <div className="w-full min-w-0 h-[260px] sm:h-[280px]">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+        <PieChart>
+          <Pie
+            data={data}
+            dataKey="value"
+            nameKey="name"
+            innerRadius="46%"
+            outerRadius="76%"
+            paddingAngle={3}
+          >
+            {data.map((d) => (
+              <Cell key={d.name} fill={d.color} />
+            ))}
+          </Pie>
+          <Tooltip content={(props) => rupeeTooltip(props as Record<string, unknown>)} />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
 
@@ -79,17 +88,19 @@ export function SpendTrendChart({ entries }: { entries: LedgerComputed[] }) {
   if (data.length === 0) return <EmptyChart label="No monthly trend yet" />;
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <BarChart data={data}>
-        <CartesianGrid stroke="#e4ddd0" vertical={false} />
-        <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-        <YAxis tickFormatter={(v) => `${Math.round(v / 1000)}k`} tick={{ fontSize: 12 }} />
-        <Tooltip content={(props) => rupeeTooltip(props as Record<string, unknown>)} />
-        <Legend />
-        <Bar dataKey="cost" name="Cost" fill="#3f5d32" radius={[6, 6, 0, 0]} />
-        <Bar dataKey="revenue" name="Earnings / revenue" fill="#b45309" radius={[6, 6, 0, 0]} />
-      </BarChart>
-    </ResponsiveContainer>
+    <div className="w-full min-w-0 h-[260px] sm:h-[280px]">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+        <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+          <CartesianGrid stroke="#e4ddd0" vertical={false} />
+          <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+          <YAxis tickFormatter={(v) => `${Math.round(v / 1000)}k`} tick={{ fontSize: 11 }} width={46} />
+          <Tooltip content={(props) => rupeeTooltip(props as Record<string, unknown>)} />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Bar dataKey="cost" name="Cost" fill="#3f5d32" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="revenue" name="Earnings / revenue" fill="#b45309" radius={[6, 6, 0, 0]} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
 
@@ -101,19 +112,21 @@ export function CategoryBars({ entries }: { entries: LedgerComputed[] }) {
   }));
 
   return (
-    <ResponsiveContainer width="100%" height={300}>
-      <BarChart data={data} layout="vertical" margin={{ left: 24 }}>
-        <CartesianGrid stroke="#e4ddd0" horizontal={false} />
-        <XAxis type="number" tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
-        <YAxis type="category" dataKey="name" width={130} tick={{ fontSize: 12 }} />
-        <Tooltip content={(props) => rupeeTooltip(props as Record<string, unknown>)} />
-        <Bar dataKey="value" name="Spend" radius={[0, 6, 6, 0]}>
-          {data.map((d) => (
-            <Cell key={d.name} fill={d.fill} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
+    <div className="w-full min-w-0 h-[280px] sm:h-[300px]">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
+          <CartesianGrid stroke="#e4ddd0" horizontal={false} />
+          <XAxis type="number" tickFormatter={(v) => `${Math.round(v / 1000)}k`} tick={{ fontSize: 11 }} />
+          <YAxis type="category" dataKey="name" width={112} tick={{ fontSize: 11 }} />
+          <Tooltip content={(props) => rupeeTooltip(props as Record<string, unknown>)} />
+          <Bar dataKey="value" name="Spend" radius={[0, 6, 6, 0]}>
+            {data.map((d) => (
+              <Cell key={d.name} fill={d.fill} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
 
@@ -140,39 +153,50 @@ export function SpiceMixChart({ entries }: { entries: LedgerComputed[] }) {
   if (data.length === 0) return <EmptyChart label="No spice sales yet" />;
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
-      <PieChart>
-        <Pie data={data} dataKey="value" nameKey="name" innerRadius={62} outerRadius={100} paddingAngle={3}>
-          {data.map((d) => (
-            <Cell key={d.name} fill={d.color} />
-          ))}
-        </Pie>
-        <Tooltip
-          content={(props) => {
-            const payload = (props.payload ?? []) as unknown as {
-              name?: string;
-              value?: number;
-              payload?: { kg?: number };
-            }[];
-            if (!props.active || payload.length === 0) return null;
-            const item = payload[0];
-            return (
-              <div className="rounded-xl border border-line bg-white px-3 py-2 text-xs shadow-sm">
-                <p className="font-medium">{item.name}</p>
-                <p>{formatKg(item.payload?.kg || 0)}</p>
-                <p>{formatINR(Number(item.value) || 0)}</p>
-              </div>
-            );
-          }}
-        />
-        <Legend />
-      </PieChart>
-    </ResponsiveContainer>
+    <div className="w-full min-w-0 h-[260px] sm:h-[280px]">
+      <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+        <PieChart>
+          <Pie
+            data={data}
+            dataKey="value"
+            nameKey="name"
+            innerRadius="46%"
+            outerRadius="76%"
+            paddingAngle={3}
+          >
+            {data.map((d) => (
+              <Cell key={d.name} fill={d.color} />
+            ))}
+          </Pie>
+          <Tooltip
+            content={(props) => {
+              const payload = (props.payload ?? []) as unknown as {
+                name?: string;
+                value?: number;
+                payload?: { kg?: number };
+              }[];
+              if (!props.active || payload.length === 0) return null;
+              const item = payload[0];
+              return (
+                <div className="rounded-xl border border-line bg-white px-3 py-2 text-xs shadow-sm">
+                  <p className="font-medium">{item.name}</p>
+                  <p>{formatKg(item.payload?.kg || 0)}</p>
+                  <p>{formatINR(Number(item.value) || 0)}</p>
+                </div>
+              );
+            }}
+          />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
 
 function EmptyChart({ label }: { label: string }) {
   return (
-    <div className="h-[280px] grid place-items-center text-sm text-muted">{label}</div>
+    <div className="h-[260px] sm:h-[280px] grid place-items-center text-sm text-muted text-center px-4">
+      {label}
+    </div>
   );
 }

@@ -85,6 +85,15 @@ export function EntryForm({
     setError("");
   }, [open, initial]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   const preview = useMemo(
     () =>
       computeEntry({
@@ -121,28 +130,31 @@ export function EntryForm({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex">
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Daily ledger entry">
       <button
-        className="flex-1 bg-black/40"
+        type="button"
+        className="fixed inset-0 bg-black/40"
         onClick={onClose}
         aria-label="Close"
       />
-      <aside className="w-full max-w-xl bg-surface h-full overflow-y-auto shadow-2xl">
-        <div className="sticky top-0 bg-surface/95 backdrop-blur border-b border-line px-6 py-4 flex items-center justify-between">
-          <div>
+      <aside className="relative z-10 w-full sm:max-w-xl bg-surface h-dvh overflow-y-auto shadow-2xl">
+        <div className="sticky top-0 z-10 bg-surface/95 backdrop-blur border-b border-line px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
             <p className="text-xs uppercase tracking-[0.16em] text-muted">
               {initial ? "Update record" : "Create record"}
             </p>
-            <h2 className="display text-2xl">Daily ledger entry</h2>
+            <h2 className="display text-xl sm:text-2xl truncate">Daily ledger entry</h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="size-9 rounded-full border border-line grid place-items-center hover:bg-white"
+            className="size-9 rounded-full border border-line bg-white/70 grid place-items-center hover:bg-white shrink-0"
+            aria-label="Close entry form"
           >
             <X className="size-4" />
           </button>
         </div>
-        <form onSubmit={submit} className="p-6 space-y-6">
+        <form onSubmit={submit} className="p-4 sm:p-6 pb-8 space-y-5 sm:space-y-6">
           <Field label="Date">
             <input
               type="date"
@@ -200,7 +212,7 @@ export function EntryForm({
 
           <section className="rounded-2xl border border-line bg-white p-4 space-y-3">
             <h3 className="font-medium">Labour</h3>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Total labour cost">
                 <input
                   type="number"
@@ -283,7 +295,7 @@ export function EntryForm({
 
           <section className="rounded-2xl border border-line bg-white p-4 space-y-3">
             <h3 className="font-medium">Spice sales</h3>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Quantity (kg)">
                 <input
                   type="number"
@@ -327,21 +339,27 @@ export function EntryForm({
           </section>
 
           <div className="rounded-2xl bg-olive-deep text-[#f4efe4] p-4 grid grid-cols-2 gap-3">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-[#c9c2b3]">Total cost</p>
-              <p className="text-lg font-medium">{formatINR(preview.totalCost)}</p>
+              <p className="text-base sm:text-lg font-medium tabular-nums break-words">
+                {formatINR(preview.totalCost)}
+              </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-[#c9c2b3]">Quantity</p>
-              <p className="text-lg font-medium">{formatKg(form.spicesQuantityKg)}</p>
+              <p className="text-base sm:text-lg font-medium tabular-nums break-words">
+                {formatKg(form.spicesQuantityKg)}
+              </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-[#c9c2b3]">Earnings / revenue</p>
-              <p className="text-lg font-medium">{formatINR(preview.earnings)}</p>
+              <p className="text-base sm:text-lg font-medium tabular-nums break-words">
+                {formatINR(preview.earnings)}
+              </p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-[#c9c2b3]">Profit / loss</p>
-              <p className="text-lg font-medium">
+              <p className="text-base sm:text-lg font-medium tabular-nums break-words">
                 {signedINR(preview.profitLoss)}
               </p>
             </div>

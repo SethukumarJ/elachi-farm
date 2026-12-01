@@ -38,8 +38,8 @@ export function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen grid place-items-center px-4">
-      <div className="w-full max-w-md rounded-3xl border border-line bg-white p-8 shadow-sm">
+    <div className="min-h-dvh grid place-items-center px-4 py-8">
+      <div className="w-full max-w-md rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
           <div className="size-11 rounded-xl bg-olive-deep text-[#f4efe4] grid place-items-center">
             <Sprout className="size-5" />
