@@ -1,0 +1,28 @@
+{
+  "entries": [
+    {
+      "id": "seed-2026-11-30",
+      "date": "2026-11-30",
+      "propertyRent": 604000,
+      "propertyPaymentDescription": "Property Rent - 5,60,000\nBrokerage - 42,000\nSoman - 2,000",
+      "fertilizerCost": 0,
+      "fertilizerRemarks": "",
+      "totalLabourCost": 7500,
+      "numberOfLabours": 1,
+      "labourDescription": "Appu - 7,500",
+      "transportationCost": 0,
+      "transportationDescription": "",
+      "equipmentCost": 0,
+      "equipmentDescription": "",
+      "spicesQuantityKg": 0,
+      "spicesType": "",
+      "spicesPrice": 0,
+      "createdById": "system",
+      "createdByName": "Imported sheet",
+      "updatedById": "system",
+      "updatedByName": "Imported sheet",
+      "createdAt": "2026-11-30T00:00:00.000Z",
+      "updatedAt": "2026-11-30T00:00:00.000Z"
+    }
+  ]
+}

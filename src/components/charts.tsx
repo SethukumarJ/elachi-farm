@@ -1,0 +1,178 @@
+"use client";
+
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { COST_CATEGORIES } from "@/lib/calculations";
+import { formatINR, formatKg } from "@/lib/format";
+import type { LedgerComputed } from "@/lib/types";
+
+function rupeeTooltip(props: Record<string, unknown>) {
+  const active = Boolean(props.active);
+  const label = props.label;
+  const payload = (props.payload as
+    | { name?: string; value?: number; color?: string }[]
+    | undefined) ?? [];
+  if (!active || payload.length === 0) return null;
+  return (
+    <div className="rounded-xl border border-line bg-white px-3 py-2 text-xs shadow-sm">
+      {label ? <p className="mb-1 font-medium">{String(label)}</p> : null}
+      {payload.map((item) => (
+        <p key={String(item.name)} style={{ color: item.color }}>
+          {item.name}: {formatINR(Number(item.value) || 0)}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+export function CostMixChart({ entries }: { entries: LedgerComputed[] }) {
+  const data = COST_CATEGORIES.map((cat) => ({
+    name: cat.label,
+    value: entries.reduce((acc, entry) => acc + (entry[cat.key] || 0), 0),
+    color: cat.color,
+  })).filter((d) => d.value > 0);
+
+  if (data.length === 0) {
+    return <EmptyChart label="No costs to chart yet" />;
+  }
+
+  return (
+    <ResponsiveContainer width="100%" height={280}>
+      <PieChart>
+        <Pie data={data} dataKey="value" nameKey="name" innerRadius={62} outerRadius={100} paddingAngle={3}>
+          {data.map((d) => (
+            <Cell key={d.name} fill={d.color} />
+          ))}
+        </Pie>
+        <Tooltip content={(props) => rupeeTooltip(props as Record<string, unknown>)} />
+        <Legend />
+      </PieChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function SpendTrendChart({ entries }: { entries: LedgerComputed[] }) {
+  const byMonth = new Map<string, { cost: number; revenue: number }>();
+  for (const entry of entries) {
+    const key = entry.date.slice(0, 7) || "Unknown";
+    const prev = byMonth.get(key) ?? { cost: 0, revenue: 0 };
+    byMonth.set(key, {
+      cost: prev.cost + entry.totalCost,
+      revenue: prev.revenue + entry.revenue,
+    });
+  }
+  const data = [...byMonth.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([month, values]) => ({ month, ...values }));
+
+  if (data.length === 0) return <EmptyChart label="No monthly trend yet" />;
+
+  return (
+    <ResponsiveContainer width="100%" height={280}>
+      <BarChart data={data}>
+        <CartesianGrid stroke="#e4ddd0" vertical={false} />
+        <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+        <YAxis tickFormatter={(v) => `${Math.round(v / 1000)}k`} tick={{ fontSize: 12 }} />
+        <Tooltip content={(props) => rupeeTooltip(props as Record<string, unknown>)} />
+        <Legend />
+        <Bar dataKey="cost" name="Cost" fill="#3f5d32" radius={[6, 6, 0, 0]} />
+        <Bar dataKey="revenue" name="Earnings / revenue" fill="#b45309" radius={[6, 6, 0, 0]} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function CategoryBars({ entries }: { entries: LedgerComputed[] }) {
+  const data = COST_CATEGORIES.map((cat) => ({
+    name: cat.label,
+    value: entries.reduce((acc, entry) => acc + (entry[cat.key] || 0), 0),
+    fill: cat.color,
+  }));
+
+  return (
+    <ResponsiveContainer width="100%" height={300}>
+      <BarChart data={data} layout="vertical" margin={{ left: 24 }}>
+        <CartesianGrid stroke="#e4ddd0" horizontal={false} />
+        <XAxis type="number" tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+        <YAxis type="category" dataKey="name" width={130} tick={{ fontSize: 12 }} />
+        <Tooltip content={(props) => rupeeTooltip(props as Record<string, unknown>)} />
+        <Bar dataKey="value" name="Spend" radius={[0, 6, 6, 0]}>
+          {data.map((d) => (
+            <Cell key={d.name} fill={d.fill} />
+          ))}
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function SpiceMixChart({ entries }: { entries: LedgerComputed[] }) {
+  const byType = new Map<string, { kg: number; earnings: number }>();
+  for (const entry of entries) {
+    if (!entry.spicesQuantityKg && !entry.earnings) continue;
+    const name = entry.spicesType.trim() || "Unspecified";
+    const prev = byType.get(name) ?? { kg: 0, earnings: 0 };
+    byType.set(name, {
+      kg: prev.kg + entry.spicesQuantityKg,
+      earnings: prev.earnings + entry.earnings,
+    });
+  }
+  const data = [...byType.entries()].map(([name, values]) => ({
+    name,
+    value: values.earnings,
+    kg: values.kg,
+    color: name.toLowerCase().includes("elachi") || name.toLowerCase().includes("cardamom")
+      ? "#3f5d32"
+      : "#b45309",
+  }));
+
+  if (data.length === 0) return <EmptyChart label="No spice sales yet" />;
+
+  return (
+    <ResponsiveContainer width="100%" height={280}>
+      <PieChart>
+        <Pie data={data} dataKey="value" nameKey="name" innerRadius={62} outerRadius={100} paddingAngle={3}>
+          {data.map((d) => (
+            <Cell key={d.name} fill={d.color} />
+          ))}
+        </Pie>
+        <Tooltip
+          content={(props) => {
+            const payload = (props.payload ?? []) as unknown as {
+              name?: string;
+              value?: number;
+              payload?: { kg?: number };
+            }[];
+            if (!props.active || payload.length === 0) return null;
+            const item = payload[0];
+            return (
+              <div className="rounded-xl border border-line bg-white px-3 py-2 text-xs shadow-sm">
+                <p className="font-medium">{item.name}</p>
+                <p>{formatKg(item.payload?.kg || 0)}</p>
+                <p>{formatINR(Number(item.value) || 0)}</p>
+              </div>
+            );
+          }}
+        />
+        <Legend />
+      </PieChart>
+    </ResponsiveContainer>
+  );
+}
+
+function EmptyChart({ label }: { label: string }) {
+  return (
+    <div className="h-[280px] grid place-items-center text-sm text-muted">{label}</div>
+  );
+}
