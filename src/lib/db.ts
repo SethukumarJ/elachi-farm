@@ -17,15 +17,10 @@ function databaseUrl() {
 
 function createDb() {
   let url = databaseUrl();
-  if (url.startsWith("file:")) {
-    if (process.env.VERCEL) {
-      url = "file:/tmp/farm.db";
-    } else {
-      const filePath = url.replace(/^file:/, "");
-      mkdirSync(path.dirname(path.resolve(process.cwd(), filePath)), {
-        recursive: true,
-      });
-    }
+  if (process.env.VERCEL) {
+    if (url.startsWith("file:")) url = "file:/tmp/farm.db";
+  } else if (url.startsWith("file:")) {
+    mkdirSync(path.join(process.cwd(), "data"), { recursive: true });
   }
   return createClient({
     url,
