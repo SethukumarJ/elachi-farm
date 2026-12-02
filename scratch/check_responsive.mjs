@@ -13,7 +13,7 @@ await new Promise((resolve, reject) => {
   ws.addEventListener("open", resolve);
   ws.addEventListener("error", reject);
 });
-
+// test comment
 let idCounter = 1;
 const pending = new Map();
 const consoleErrors = [];
