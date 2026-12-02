@@ -96,7 +96,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh grid lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="min-h-dvh grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)]">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex bg-olive-deep text-[#f4efe4] px-5 py-6 flex-col gap-8 sticky top-0 h-dvh overflow-y-auto">
         <div className="flex items-center gap-3 px-2">

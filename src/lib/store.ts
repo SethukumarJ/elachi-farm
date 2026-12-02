@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { deleteBillsForEntry, listBillsForEntry, listBillsMap } from "./bills";
 import { getDb, readyDb } from "./db";
 import type { LedgerEntry, LedgerInput } from "./types";
 
@@ -152,20 +153,27 @@ async function ensureSeed() {
 
 export async function listEntries() {
   await ensureSeed();
-  const result = await getDb().execute(
-    "SELECT * FROM ledger ORDER BY date DESC, created_at DESC",
-  );
-  return result.rows.map((row) => fromRow(row as unknown as LedgerRow));
+  const [result, billsMap] = await Promise.all([
+    getDb().execute("SELECT * FROM ledger ORDER BY date DESC, created_at DESC"),
+    listBillsMap(),
+  ]);
+  return result.rows.map((row) => {
+    const entry = fromRow(row as unknown as LedgerRow);
+    return { ...entry, bills: billsMap.get(entry.id) ?? [] };
+  });
 }
 
 export async function getEntry(id: string) {
   await ensureSeed();
-  const result = await getDb().execute({
-    sql: "SELECT * FROM ledger WHERE id = ?",
-    args: [id],
-  });
+  const [result, bills] = await Promise.all([
+    getDb().execute({
+      sql: "SELECT * FROM ledger WHERE id = ?",
+      args: [id],
+    }),
+    listBillsForEntry(id),
+  ]);
   const row = result.rows[0];
-  return row ? fromRow(row as unknown as LedgerRow) : null;
+  return row ? { ...fromRow(row as unknown as LedgerRow), bills } : null;
 }
 
 export async function createEntry(
@@ -185,6 +193,7 @@ export async function createEntry(
     updatedByName: actorName,
     createdAt: now,
     updatedAt: now,
+    bills: [],
   };
   await getDb().execute({ sql: INSERT_SQL, args: argsFrom(entry) });
   return entry;
@@ -252,5 +261,9 @@ export async function deleteEntry(id: string) {
     sql: "DELETE FROM ledger WHERE id = ?",
     args: [id],
   });
-  return (result.rowsAffected ?? 0) > 0;
+  if ((result.rowsAffected ?? 0) > 0) {
+    await deleteBillsForEntry(id);
+    return true;
+  }
+  return false;
 }

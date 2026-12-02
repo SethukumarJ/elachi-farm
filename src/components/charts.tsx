@@ -90,10 +90,10 @@ export function SpendTrendChart({ entries }: { entries: LedgerComputed[] }) {
   return (
     <div className="w-full min-w-0 h-[260px] sm:h-[280px]">
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-        <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
           <CartesianGrid stroke="#e4ddd0" vertical={false} />
           <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-          <YAxis tickFormatter={(v) => `${Math.round(v / 1000)}k`} tick={{ fontSize: 11 }} width={46} />
+          <YAxis tickFormatter={(v) => `${Math.round(v / 1000)}k`} tick={{ fontSize: 11 }} width={48} />
           <Tooltip content={(props) => rupeeTooltip(props as Record<string, unknown>)} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           <Bar dataKey="cost" name="Cost" fill="#3f5d32" radius={[6, 6, 0, 0]} />

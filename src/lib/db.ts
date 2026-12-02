@@ -80,8 +80,20 @@ const STATEMENTS = [
     summary TEXT NOT NULL,
     changes TEXT NOT NULL DEFAULT '[]'
   )`,
+  `CREATE TABLE IF NOT EXISTS bills (
+    id TEXT PRIMARY KEY,
+    entry_id TEXT NOT NULL,
+    file_name TEXT NOT NULL,
+    mime_type TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL DEFAULT 0,
+    data_base64 TEXT NOT NULL,
+    created_by_id TEXT NOT NULL DEFAULT 'system',
+    created_by_name TEXT NOT NULL DEFAULT 'System',
+    created_at TEXT NOT NULL
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_ledger_date ON ledger (date)`,
   `CREATE INDEX IF NOT EXISTS idx_changelog_at ON changelog (at)`,
+  `CREATE INDEX IF NOT EXISTS idx_bills_entry_id ON bills (entry_id)`,
 ];
 
 export async function readyDb() {

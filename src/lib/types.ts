@@ -1,3 +1,14 @@
+export type BillMeta = {
+  id: string;
+  entryId: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdById: string;
+  createdByName: string;
+  createdAt: string;
+};
+
 export type LedgerEntry = {
   id: string;
   date: string;
@@ -21,6 +32,7 @@ export type LedgerEntry = {
   updatedByName: string;
   createdAt: string;
   updatedAt: string;
+  bills?: BillMeta[];
 };
 
 export type LedgerInput = Omit<
@@ -32,6 +44,7 @@ export type LedgerInput = Omit<
   | "createdByName"
   | "updatedById"
   | "updatedByName"
+  | "bills"
 >;
 
 export type LedgerComputed = LedgerEntry & {

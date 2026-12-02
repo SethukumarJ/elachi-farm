@@ -4,12 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
-import { fetchEntries, removeEntry, saveEntry } from "@/lib/api";
+import { fetchEntries, removeBill, removeEntry, saveEntry, uploadEntryBills } from "@/lib/api";
 import { COST_CATEGORIES, sumBy } from "@/lib/calculations";
 import { formatINR, formatKg, formatNumber, signedINR } from "@/lib/format";
 import type { LedgerComputed, LedgerInput } from "@/lib/types";
 import { CategoryBars, CostMixChart, SpiceMixChart, SpendTrendChart } from "./charts";
-import { EntryForm } from "./entry-form";
+import { EntryForm, type BillFormChanges } from "./entry-form";
 import { EntryTable } from "./entry-table";
 
 function Kpi({
@@ -33,7 +33,7 @@ function Kpi({
         : "text-ink";
   return (
     <div className={`min-w-0 rounded-2xl border border-line bg-white p-3.5 sm:p-4 ${className}`}>
-      <p className="text-[11px] sm:text-xs uppercase tracking-[0.12em] sm:tracking-[0.14em] text-muted truncate">
+      <p className="text-[11px] sm:text-xs uppercase tracking-[0.1em] sm:tracking-[0.14em] text-muted leading-snug">
         {label}
       </p>
       <p className={`display mt-1 text-lg sm:text-2xl tabular-nums break-words ${color}`}>
@@ -105,9 +105,18 @@ export function LedgerApp({ view }: { view: "overview" | "ledger" | "insights" }
     return { cost, revenue, earnings, kg, labourers, profit, count: entries.length };
   }, [entries]);
 
-  async function onSave(input: LedgerInput, id?: string) {
-    await saveEntry(input, id);
-    await load();
+  async function onSave(input: LedgerInput, id?: string, billChanges?: BillFormChanges) {
+    const saved = await saveEntry(input, id);
+    try {
+      if (billChanges?.removedBillIds.length) {
+        await Promise.all(billChanges.removedBillIds.map((billId) => removeBill(billId)));
+      }
+      if (billChanges?.files.length) {
+        await uploadEntryBills(saved.id, billChanges.files);
+      }
+    } finally {
+      await load();
+    }
   }
 
   async function onDelete(entry: LedgerComputed) {
@@ -126,7 +135,7 @@ export function LedgerApp({ view }: { view: "overview" | "ledger" | "insights" }
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       {view === "overview" && (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
